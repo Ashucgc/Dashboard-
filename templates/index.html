@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Sales Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚗 Car Sales Dashboard</h1>
+            <p class="subtitle">Insights from the car sales dataset</p>
+        </header>
+
+        <div class="main-wrapper">
+            <aside class="sidebar">
+                <h3>Filters</h3>
+                <form method="GET" action="/">
+                    <div class="filter-group">
+                        <label>Brand</label>
+                        <select name="brand">
+                            <option value="">All</option>
+                            {% for brand in brands %}
+                            <option value="{{ brand }}" {% if filters.brand == brand %}selected{% endif %}>{{ brand }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Model</label>
+                        <select name="model">
+                            <option value="">All</option>
+                            {% for model in models %}
+                            <option value="{{ model }}" {% if filters.model == model %}selected{% endif %}>{{ model }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Fuel Type</label>
+                        <select name="fuel_type">
+                            <option value="">All</option>
+                            {% for fuel in fuel_types %}
+                            <option value="{{ fuel }}" {% if filters.fuel_type == fuel %}selected{% endif %}>{{ fuel }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Transmission</label>
+                        <select name="transmission">
+                            <option value="">All</option>
+                            {% for transmission in transmissions %}
+                            <option value="{{ transmission }}" {% if filters.transmission == transmission %}selected{% endif %}>{{ transmission }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Region</label>
+                        <select name="region">
+                            <option value="">All</option>
+                            {% for region in regions %}
+                            <option value="{{ region }}" {% if filters.region == region %}selected{% endif %}>{{ region }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Year Range</label>
+                        <div class="range-inputs">
+                            <input type="number" name="year_min" placeholder="Min" value="{{ filters.year_min }}">
+                            <input type="number" name="year_max" placeholder="Max" value="{{ filters.year_max }}">
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Price Range</label>
+                        <div class="range-inputs">
+                            <input type="number" name="price_min" placeholder="Min" value="{{ filters.price_min }}">
+                            <input type="number" name="price_max" placeholder="Max" value="{{ filters.price_max }}">
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Sales Range</label>
+                        <div class="range-inputs">
+                            <input type="number" name="sales_min" placeholder="Min" value="{{ filters.sales_min }}">
+                            <input type="number" name="sales_max" placeholder="Max" value="{{ filters.sales_max }}">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-filter">Apply Filters</button>
+                    <a href="/" class="btn-reset">Reset</a>
+                </form>
+            </aside>
+
+            <main class="main-content">
+                <div class="section-header">
+                    <h2>Dashboard Overview</h2>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon">📊</div>
+                        <div class="kpi-value">{{ kpis.total_records }}</div>
+                        <div class="kpi-label">Total Records</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">💰</div>
+                        <div class="kpi-value">${{ kpis.avg_price | round(0) }}</div>
+                        <div class="kpi-label">Average Price</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">⛽</div>
+                        <div class="kpi-value">{{ kpis.avg_mileage }}</div>
+                        <div class="kpi-label">Average Mileage</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">🏁</div>
+                        <div class="kpi-value">{{ kpis.avg_horsepower }}</div>
+                        <div class="kpi-label">Average Horsepower</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">🔧</div>
+                        <div class="kpi-value">{{ kpis.avg_engine_size }}</div>
+                        <div class="kpi-label">Avg Engine Size</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">🚗</div>
+                        <div class="kpi-value">{{ kpis.avg_sales }}</div>
+                        <div class="kpi-label">Average Sales</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">⚡</div>
+                        <div class="kpi-value">{{ kpis.electric_share }}%</div>
+                        <div class="kpi-label">Electric Share</div>
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <h2>Data Visualizations</h2>
+                </div>
+                <div class="graph-grid">
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/brand_distribution.png') }}" alt="Brand Distribution">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/top_models_sales.png') }}" alt="Top Models by Sales">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/fuel_type_distribution.png') }}" alt="Fuel Type Distribution">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/region_distribution.png') }}" alt="Region Distribution">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/price_distribution.png') }}" alt="Price Distribution">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/mileage_distribution.png') }}" alt="Mileage Distribution">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/sales_vs_price.png') }}" alt="Sales vs Price">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/horsepower_vs_price.png') }}" alt="Horsepower vs Price">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/sales_by_year.png') }}" alt="Sales by Year">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/correlation_heatmap.png') }}" alt="Correlation Heatmap">
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <h2>Summary Statistics</h2>
+                </div>
+                <div class="summary-card">
+                    <h3>Car Sales Summary</h3>
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Price</th>
+                                <th>Mileage</th>
+                                <th>Horsepower</th>
+                                <th>Engine Size</th>
+                                <th>Sales</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Mean</td>
+                                <td>${{ summary_stats.mean.Price | round(0) }}</td>
+                                <td>{{ summary_stats.mean.Mileage | round(1) }}</td>
+                                <td>{{ summary_stats.mean.Horsepower | round(0) }}</td>
+                                <td>{{ summary_stats.mean.Engine_Size | round(1) }}</td>
+                                <td>{{ summary_stats.mean.Sales | round(0) }}</td>
+                            </tr>
+                            <tr>
+                                <td>Median</td>
+                                <td>${{ summary_stats.median.Price | round(0) }}</td>
+                                <td>{{ summary_stats.median.Mileage | round(1) }}</td>
+                                <td>{{ summary_stats.median.Horsepower | round(0) }}</td>
+                                <td>{{ summary_stats.median.Engine_Size | round(1) }}</td>
+                                <td>{{ summary_stats.median.Sales | round(0) }}</td>
+                            </tr>
+                            <tr>
+                                <td>Minimum</td>
+                                <td>${{ summary_stats.min.Price | round(0) }}</td>
+                                <td>{{ summary_stats.min.Mileage | round(1) }}</td>
+                                <td>{{ summary_stats.min.Horsepower | round(0) }}</td>
+                                <td>{{ summary_stats.min.Engine_Size | round(1) }}</td>
+                                <td>{{ summary_stats.min.Sales | round(0) }}</td>
+                            </tr>
+                            <tr>
+                                <td>Maximum</td>
+                                <td>${{ summary_stats.max.Price | round(0) }}</td>
+                                <td>{{ summary_stats.max.Mileage | round(1) }}</td>
+                                <td>{{ summary_stats.max.Horsepower | round(0) }}</td>
+                                <td>{{ summary_stats.max.Engine_Size | round(1) }}</td>
+                                <td>{{ summary_stats.max.Sales | round(0) }}</td>
+                            </tr>
+                            <tr>
+                                <td>Std Dev</td>
+                                <td>${{ summary_stats.std.Price | round(0) }}</td>
+                                <td>{{ summary_stats.std.Mileage | round(1) }}</td>
+                                <td>{{ summary_stats.std.Horsepower | round(0) }}</td>
+                                <td>{{ summary_stats.std.Engine_Size | round(1) }}</td>
+                                <td>{{ summary_stats.std.Sales | round(0) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section-header">
+                    <h2>Top 20 Car Records</h2>
+                </div>
+                <div class="table-container">
+                    <table class="records-table">
+                        <thead>
+                            <tr>
+                                <th>Car ID</th>
+                                <th>Brand</th>
+                                <th>Model</th>
+                                <th>Year</th>
+                                <th>Fuel</th>
+                                <th>Transmission</th>
+                                <th>Region</th>
+                                <th>Price</th>
+                                <th>Mileage</th>
+                                <th>Horsepower</th>
+                                <th>Sales</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in top_records %}
+                            <tr>
+                                <td>{{ record.Car_ID }}</td>
+                                <td>{{ record.Car_Brand }}</td>
+                                <td>{{ record.Car_Model }}</td>
+                                <td>{{ record.Year }}</td>
+                                <td>{{ record.Fuel_Type }}</td>
+                                <td>{{ record.Transmission }}</td>
+                                <td>{{ record.Region }}</td>
+                                <td>${{ record.Price }}</td>
+                                <td>{{ record.Mileage }}</td>
+                                <td>{{ record.Horsepower }}</td>
+                                <td>{{ record.Sales }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+
+        <footer>
+            <p>Car Sales Dashboard - Generated from the car sales dataset</p>
+        </footer>
+    </div>
+</body>
+</html>
